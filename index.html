@@ -2,15 +2,67 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Sudoku</title>
+
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#f5f5f5">
+
+    <!-- Apple-specific -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Sudoku">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <main>
-        <h1>Sudoku</h1>
-        <div class="grid" id="grid"></div>
+        <div class="menu" id="menu">
+            <h1>Sudoku</h1>
+            <p class="menu-subtitle">Choose a difficulty</p>
+            <div class="menu-buttons">
+                <button class="menu-btn" data-givens="45">Easy</button>
+                <button class="menu-btn" data-givens="35">Medium</button>
+                <button class="menu-btn" data-givens="28">Hard</button>
+            </div>
+            <button class="menu-btn resume-btn hidden" id="resume-btn">Resume Game</button>
+        </div>
+        <div class="game hidden" id="game">
+            <div class="game-header">
+                <span class="timer" id="timer">0:00</span>
+                <button class="header-btn" id="new-game-btn">New Game</button>
+            </div>
+            <div class="grid" id="grid"></div>
+            <div class="toolbar" id="toolbar">
+                <button class="tool-btn" id="undo-btn">Undo</button>
+                <button class="tool-btn" id="notes-btn">Notes: Off</button>
+            </div>
+            <div class="numpad" id="numpad">
+                <button class="numpad-btn" data-value="1">1</button>
+                <button class="numpad-btn" data-value="2">2</button>
+                <button class="numpad-btn" data-value="3">3</button>
+                <button class="numpad-btn" data-value="4">4</button>
+                <button class="numpad-btn" data-value="5">5</button>
+                <button class="numpad-btn" data-value="6">6</button>
+                <button class="numpad-btn" data-value="7">7</button>
+                <button class="numpad-btn" data-value="8">8</button>
+                <button class="numpad-btn" data-value="9">9</button>
+                <button class="numpad-btn erase-btn" data-value="erase">Erase</button>
+            </div>
+            <div class="win-banner hidden" id="win-banner">
+                <p class="win-text">You did it!</p>
+                <button class="menu-btn" id="win-new-game">New Puzzle</button>
+            </div>
+        </div>
     </main>
     <script src="script.js"></script>
+    <script>
+        if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.register("sw.js");
+        }
+    </script>
 </body>
 </html>

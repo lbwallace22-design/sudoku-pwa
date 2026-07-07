@@ -218,9 +218,9 @@ h1 {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: max(10px, calc(var(--cell-size) * 0.24));
-    font-weight: 600;
-    color: #666;
+    font-size: max(14px, calc(var(--cell-size) * 0.32));
+    font-weight: 700;
+    color: #333;
     line-height: 1;
 }
 

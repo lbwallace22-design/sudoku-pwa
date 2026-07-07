@@ -284,7 +284,6 @@ function loadGame() {
         }
 
         notesMode = false;
-        notesBtn.textContent = "Notes: Off";
         notesBtn.classList.remove("active");
         selectedCell = null;
         winBanner.classList.add("hidden");
@@ -313,7 +312,6 @@ function startGame(givens) {
     timerSeconds = 0;
     notesMode = false;
     gameWon = false;
-    notesBtn.textContent = "Notes: Off";
     notesBtn.classList.remove("active");
 
     for (let i = 0; i < 81; i++) {
@@ -383,7 +381,6 @@ winNewGame.addEventListener("click", () => {
 
 notesBtn.addEventListener("click", () => {
     notesMode = !notesMode;
-    notesBtn.textContent = notesMode ? "Notes: On" : "Notes: Off";
     notesBtn.classList.toggle("active", notesMode);
 });
 

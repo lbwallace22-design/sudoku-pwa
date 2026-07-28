@@ -8,6 +8,8 @@ const winNewGame = document.getElementById("win-new-game");
 const timerEl = document.getElementById("timer");
 const notesBtn = document.getElementById("notes-btn");
 const undoBtn = document.getElementById("undo-btn");
+const checkBtn = document.getElementById("check-btn");
+const checkMsg = document.getElementById("check-msg");
 const resumeBtn = document.getElementById("resume-btn");
 
 let selectedCell = null;
@@ -193,20 +195,27 @@ function updateConflicts() {
 
 // --- Win detection ---
 
+function countEmpty() {
+    let empty = 0;
+    for (let i = 0; i < 81; i++) {
+        if (givenIndices.has(i)) continue;
+        if (!cells[i].dataset.value) empty++;
+    }
+    return empty;
+}
+
 function checkWin() {
     if (!solution) return false;
-    for (let i = 0; i < 81; i++) {
-        const val = givenIndices.has(i)
-            ? parseInt(cells[i].textContent)
-            : parseInt(cells[i].dataset.value);
-        if (val !== solution[Math.floor(i / 9)][i % 9]) return false;
-    }
-    return true;
+    if (countEmpty() > 0) return false;
+    // A full board with no clashes is a valid solution, even if it differs
+    // from the one the puzzle was generated from.
+    return findConflicts().size === 0;
 }
 
 function showWin() {
     gameWon = true;
     stopTimer();
+    clearCheckMsg();
     winBanner.classList.remove("hidden");
     numpad.classList.add("hidden");
     document.getElementById("toolbar").classList.add("hidden");
@@ -215,6 +224,34 @@ function showWin() {
         selectedCell = null;
     }
     localStorage.removeItem("sudoku_save");
+}
+
+// --- Check button ---
+
+function showCheckMsg(text, kind) {
+    checkMsg.textContent = text;
+    checkMsg.classList.remove("good", "bad", "hidden");
+    checkMsg.classList.add(kind);
+}
+
+function clearCheckMsg() {
+    checkMsg.classList.add("hidden");
+}
+
+function handleCheck() {
+    if (gameWon) return;
+    updateConflicts();
+
+    const empty = countEmpty();
+    if (empty > 0) {
+        showCheckMsg(empty === 1
+            ? "Not done yet — 1 square is still empty."
+            : "Not done yet — " + empty + " squares are still empty.", "bad");
+    } else if (checkWin()) {
+        showWin();
+    } else {
+        showCheckMsg("All filled in, but some numbers clash. The red squares show where.", "bad");
+    }
 }
 
 // --- Undo ---
@@ -233,6 +270,7 @@ function doUndo() {
     notesData[idx] = new Set(prevNotes);
     renderCell(idx);
     updateConflicts();
+    clearCheckMsg();
     saveGame();
 }
 
@@ -284,7 +322,9 @@ function loadGame() {
         }
 
         notesMode = false;
+        notesBtn.textContent = "Notes: Off";
         notesBtn.classList.remove("active");
+        clearCheckMsg();
         selectedCell = null;
         winBanner.classList.add("hidden");
         numpad.classList.remove("hidden");
@@ -312,7 +352,9 @@ function startGame(givens) {
     timerSeconds = 0;
     notesMode = false;
     gameWon = false;
+    notesBtn.textContent = "Notes: Off";
     notesBtn.classList.remove("active");
+    clearCheckMsg();
 
     for (let i = 0; i < 81; i++) {
         const row = Math.floor(i / 9);
@@ -381,10 +423,12 @@ winNewGame.addEventListener("click", () => {
 
 notesBtn.addEventListener("click", () => {
     notesMode = !notesMode;
+    notesBtn.textContent = notesMode ? "Notes: On" : "Notes: Off";
     notesBtn.classList.toggle("active", notesMode);
 });
 
 undoBtn.addEventListener("click", doUndo);
+checkBtn.addEventListener("click", handleCheck);
 
 grid.addEventListener("click", (e) => {
     const cell = e.target.closest(".cell");
@@ -425,6 +469,7 @@ numpad.addEventListener("click", (e) => {
 
     renderCell(idx);
     updateConflicts();
+    clearCheckMsg();
     saveGame();
 
     if (!notesMode && checkWin()) showWin();
